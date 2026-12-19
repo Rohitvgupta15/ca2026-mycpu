@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "M16157060",
+ "email": "grohit1503@gmail.com",
+ "head": "932594e76f8a748afc087906bf5a9c5375219a3c",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "c3367472e6da0af2077b7f55a8495dc5448ded98a8c6b318d66c7bac9149d76a",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+   "line": 74,
+   "exercise": "1.4",
+   "quote": "  io.redirect.bits     := target",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "io.redirect.bits := target sends the actual jump address: the ALU result, with bit 0 cleared for jalr as RISC-V requires. This is the same value that target(1) checks for misalignment, so the address that gets checked is the address that gets fetched.\n\nUsing alu.io.out instead would send a jalr with an odd sum (e.g. 0x1001) to the wrong address, instead of 0x1000. Gating it with Mux(transfers, target, 0.U) isn't needed, because bits only counts when valid is high."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 123,
+   "exercise": "1.6",
+   "quote": "  io.access_data    := 0.U",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "The line io.access_data := 0.U sets a default value for the output before the when(io.access) block. Chisel uses last-connect semantics, so a later connection replaces an earlier one. When an access occurs, the byte, halfword or word assignment inside the block takes effect. When no access occurs, the output holds a defined value of zero. The literal 0.U is zero-extended to the full width of the output, so no explicit width is needed.\n\nPlacing this line after the when block would override every real value with zero. Omitting it would leave the output undriven on the no-access path, and Chisel would report it as not fully initialized. Assigning DontCare would make the output undefined, so the retire trace could record an arbitrary value."
+  }
+ ],
+ "answered_at": "2026-12-20T02:38:07+0800"
+}
