@@ -146,7 +146,31 @@ object CPU {
     // The golden model reports the one it meets first as it processes the instruction step by step
     // (bootcamp riscv/DESIGN.md), and co-simulation compares the cause: an earlier stage wins
     // below, and within a stage the order is yours to get right (handout §T1.7).
-    ?
+    for (i <- 0 until 4) {
+      stage_cause(i) := HaltCause.Running
+    }
+    // for stage 0, fetch
+    when(fetch.io.fetch_fault) {
+      stage_cause(0) := HaltCause.BadAddress
+    }
+    // for stage 1, decode for illigal instruction, ecall and ebreak
+    when(!d.legal) {
+      stage_cause(1) := HaltCause.Illegal
+    }.elsewhen(d.ecall) {
+      stage_cause(1) := HaltCause.Ecall
+    }.elsewhen(d.ebreak) {
+      stage_cause(1) := HaltCause.Ebreak
+    }
+    // stager 2, execute for target misaligned
+    when(target_misaligned) {
+      stage_cause(2) := HaltCause.Misaligned
+    }
+    // stage 3, memory for load/store misaligned and load/store fault
+    when(memory.io.misaligned) {
+      stage_cause(3) := HaltCause.Misaligned
+    }.elsewhen(memory.io.fault) {
+      stage_cause(3) := HaltCause.BadAddress
+    }
 
     // the cause of the first stage that has one (the last stage's, `Running` or not, if none before it has)
     PriorityMux(stage_cause.map(_ =/= HaltCause.Running), stage_cause)
@@ -181,7 +205,22 @@ object CPU {
     // meaning that `TrapRetire` (common/Sim.scala) and the bootcamp's `riscv.RetireInfo` give the
     // fields. The golden model compares every field of every record; the stages report most of
     // them already (handout §T1.7).
-    ?
+    when(!halts) {
+      r.nextPc := Mux(
+        fetch.io.redirect.valid,
+        fetch.io.redirect.bits,
+        fetch.io.pc_plus4
+      ) // checking for branch taken or jal/jalr redirect, else pc+4
+
+      r.rd      := write_back.io.retire_rd
+      r.rdValue := write_back.io.retire_value
+
+      r.mem.valid      := memory.io.access // acess grant to enable mem`
+      r.mem.bits.write := d.store
+      r.mem.bits.addr  := alu_result
+      r.mem.bits.bytes := memory.io.access_bytes
+      r.mem.bits.data  := memory.io.access_data
+    }
     r
   }
 }

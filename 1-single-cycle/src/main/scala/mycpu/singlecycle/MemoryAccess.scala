@@ -39,12 +39,12 @@ class MemoryAccess extends Module {
     val store_data   = Input(UInt(32.W))
     val dmem         = new riscv.MemPort
     val misaligned   = Output(Bool())
-    val access       = Output(Bool())
-    val done         = Output(Bool())
+    val access       = Output(Bool())     //
+    val done         = Output(Bool())     //
     val fault        = Output(Bool())
     val load_value   = Output(UInt(32.W))
     val access_bytes = Output(UInt(3.W))
-    val access_data  = Output(UInt(32.W))
+    val access_data  = Output(UInt(32.W)) //
   })
 
   val size   = io.funct3(1, 0)     // 0: a byte, 1: a halfword, 2: a word
@@ -67,8 +67,38 @@ class MemoryAccess extends Module {
   // addresses: `lane_strobe(i)` says whether lane i of that word is written, and `lane_data(i)`
   // is the byte that goes there. A lane that is not written may carry anything. A load writes no
   // lane, which is what makes its request a read (`riscv.MemReq`; bootcamp 2.8; handout §T1.4).
-  ?
 
+  val misaligned_addr = MuxLookup(size, false.B)(
+    Seq(
+      0.U -> false.B,
+      1.U -> offset(0),
+      2.U -> (offset =/= 0.U)
+    )
+  )
+  io.misaligned := io.enable && (io.load || io.store) && misaligned_addr
+
+  // reset first
+  for (i <- 0 until 4) {
+    lane_strobe(i) := false.B
+    lane_data(i)   := 0.U
+  }
+
+  when(io.store) {
+    when(size === 0.U) { // sb: 1 byte
+      lane_strobe(offset) := true.B
+      lane_data(offset)   := rs2_bytes(0)
+    }.elsewhen(size === 1.U) { // sh: 2 bytes
+      lane_strobe(offset)       := true.B
+      lane_strobe(offset + 1.U) := true.B
+      lane_data(offset)         := rs2_bytes(0)
+      lane_data(offset + 1.U)   := rs2_bytes(1)
+    }.otherwise { // sw: 4 bytes
+      for (i <- 0 until 4) {
+        lane_strobe(i) := true.B
+        lane_data(i)   := rs2_bytes(i)
+      }
+    }
+  }
   val extend = Module(new riscv.LoadExtend)
   extend.io.funct3 := io.funct3
   extend.io.offset := offset
@@ -86,8 +116,21 @@ class MemoryAccess extends Module {
   // access to make; see the note on stray requests above this class. `access`, `done` and
   // `access_data` are as the header of this class describes them; `access_data` is taken before
   // any sign extension (`TrapRetire` in common/Sim.scala; bootcamp 5.4; handout §T1.4, §T1.5).
-  io.access         := ?
-  io.dmem.req.valid := ?
-  io.done           := ?
-  io.access_data    := ?
+
+  io.access         := io.enable && (io.load || io.store) && !io.misaligned
+  io.dmem.req.valid := io.access
+  io.done           := !io.access || io.dmem.resp.valid
+  io.access_data    := 0.U
+
+  when(io.access) {
+    val data = Mux(io.store, io.store_data, read_bytes)
+    when(size === 0.U) {
+      io.access_data := data(7, 0) // byte
+    }.elsewhen(size === 1.U) {
+      io.access_data := data(15, 0) // halfword
+    }.otherwise {
+      io.access_data := data // word
+    }
+  }
+
 }
