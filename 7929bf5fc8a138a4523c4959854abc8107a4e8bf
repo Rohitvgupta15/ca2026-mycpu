@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "M16157060",
+ "email": "grohit1503@gmail.com",
+ "head": "7929bf5fc8a138a4523c4959854abc8107a4e8bf",
+ "base": "5f5ab0871c37ddea52f5521ef8ae7441b7fc45e4",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala"
+ ],
+ "change_sha256": "9d16736889e93b0763b86acfd87f25323dfaafe3b7ed4130b642982a0e6d58a5",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 121,
+   "exercise": "1.6",
+   "quote": "  io.dmem.req.valid := io.enable && io.access                     // the request goes out only with enable",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Using && with both io.enable and io.access ensures a data-memory request is asserted only when the stage is enabled and the instruction performs a valid, aligned load or store.\nUsing || or omitting io.enable would issue stray memory requests on non-memory instructions or during disabled cycles (e.g., stalls or flushes).\nUsing io.load || io.store directly instead of io.access would bypass the !misaligned_addr guard and issue an illegal request for a misaligned address before trapping."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 120,
+   "exercise": "1.6",
+   "quote": "    io.access         := (io.load || io.store) && !misaligned_addr // the instruction has an access",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Parentheses are required because && binds tighter than ||; without them, misaligned loads would bypass !misaligned_addr and assert io.access.\nUsing && instead of || between io.load and io.store would keep io.access permanently low since an instruction cannot be both.\nDropping !misaligned_addr would issue illegal requests on misaligned addresses instead of trapping."
+  }
+ ],
+ "answered_at": "2026-12-21T07:09:27+0800"
+}
