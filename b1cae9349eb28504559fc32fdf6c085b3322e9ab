@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "M16157060",
+ "email": "grohit1503@gmail.com",
+ "head": "b1cae9349eb28504559fc32fdf6c085b3322e9ab",
+ "base": "7929bf5fc8a138a4523c4959854abc8107a4e8bf",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "9f1ab15cc12269986553f3e7f68ab4e299450fc724a9c8b2fcb831da8cf25873",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+   "line": 84,
+   "exercise": "4.2",
+   "quote": "    case Variant.Stall   => reads(io.ex) || reads(io.mem)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "With no forwarding in Stall, the instruction in ID must wait while an older instruction in EX or MEM writes a register it reads, until that producer reaches WB and its value arrives through write-through. The value matters in the current cycle, at the edge where ID would issue. io.stall carries it to id_issue and id_bubble, giving the 2/1 stall counts."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 551,
+   "exercise": "4.3",
+   "quote": "  fetch.io.redirect.bits := Mux(",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "The Mux chain encodes priority by age: a trap or mret in MEM comes before EX's branch, which comes before ID's branch or fence.i. If the order were reversed, or the sources were OR'd or put through a Mux1H, a redirect from a younger instruction on the wrong path could override an older one, and fetch would continue from the wrong address. Within halt, trap selects handler_pc and an mret selects mepc."
+  }
+ ],
+ "answered_at": "2026-12-21T07:23:38+0800"
+}
