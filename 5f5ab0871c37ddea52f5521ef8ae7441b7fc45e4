@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "M16157060",
+ "email": "grohit1503@gmail.com",
+ "head": "5f5ab0871c37ddea52f5521ef8ae7441b7fc45e4",
+ "base": "b26e85ec97bf0f8076d860d2bedb5bc838f5cda0",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "127e4c9a6b39fed25622777c066c833ad3111dcfc1946a558035addbdc1ea79a",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+   "line": 105,
+   "exercise": "3.6",
+   "quote": "    (write && at(MtimeLo)) -> Cat(mtime(63, 32), wdata), // Write lower half",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "shorter\n\nInput: a full-word store of 0x10 to CLINT + 0xBFF8 while mtime = 0x1_FFFF_FFF0 and tick is high. This line gives 0x1_0000_0010: the new low half, with the high half kept. The tick then makes the next cycle read 0x1_0000_0011.\n\nIf the line is wrong, ClintSpec fails \"should write the halves of mtime independently…\" and \"should agree with the golden model's CLINT…\". The high half read at +0xBFFC comes out 0 or wrong, so it no longer matches ClintModel."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+   "line": 198,
+   "exercise": "3.10",
+   "quote": "  val wfi_must_wait = sys.wfi && !csr.io.irq.wake  // Wait for interrupt",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "keep little short\n\nIt decides whether the WFI at the pc must keep waiting: no interrupt is pending and enabled in mip & mie, whatever mstatus.MIE is.\n\nIts value matters in every cycle a WFI is at the pc. While it is high, nothing retires. In the cycle wake rises, it goes low and the WFI retires.\n\nTwo signals read it: completes, which it holds low, and wfi_waiting, which it sets."
+  }
+ ],
+ "answered_at": "2026-12-21T04:11:13+0800"
+}
