@@ -13,7 +13,12 @@ main:
     nop
     nop
     nop
-1:  csrr    a1, minstret       // serializing
+1:
+#ifdef MYCPU_NO_ZICSR
+    li      a1, 0              // no Zicsr in this build (T1, T2)
+#else
+    csrr    a1, minstret       // serializing
+#endif
     add     t1, t1, a1         // reads the csrr result
     addi    t0, t0, -1
     nop
