@@ -48,3 +48,4 @@ myirq privileged T3
 myperf privileged T3
 loadaddr   user     T4
 csrloop    user     T4
+q3store    vga      T5
