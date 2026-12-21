@@ -44,3 +44,7 @@ quiz-arith user     T1
 quiz-sine  user     T1
 quiz-nn    user     T1
 quiz-enc   user     T1
+myirq privileged T3
+myperf privileged T3
+loadaddr   user     T4
+csrloop    user     T4
