@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "M16157060",
+ "email": "grohit1503@gmail.com",
+ "head": "f7d83222ca687929c19d876e23a20d6c63b8f690",
+ "base": "b1cae9349eb28504559fc32fdf6c085b3322e9ab",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "65a908b8e788fe1252deee17e201675725c54f7a7cea9608cbb0e2a33336b38c",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+   "line": 188,
+   "exercise": "5.2",
+   "quote": "  ar_low   := Mux(ar_kept, ar_owner, !io.high.ar.valid)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "It decides which master owns the AR channel this cycle (true: low). It is combinational, so it matters in the same cycle, above all in the AR transfer cycle, when r_owner records it. If the slave saw a request it didn't take, ar_kept keeps the previous owner. Readers: io.slave.ar.valid, io.low.ar.ready."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+   "line": 68,
+   "exercise": "5.4",
+   "quote": "  when(fresh)(kept := io.data)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "With syncRead = true and Fixed(2) wait states: the AR is taken in cycle t, and in cycle t+1 fresh is high and io.data = W. The line stores W in kept, so R carries W in cycle t+3. Without it, RDATA is stale, and Axi4LiteRamSpec(syncRead = true) \"should add its fixed wait states\" fails with wrong read data."
+  }
+ ],
+ "answered_at": "2026-12-21T10:18:30+0800"
+}
