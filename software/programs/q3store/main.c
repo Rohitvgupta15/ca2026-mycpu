@@ -5,9 +5,13 @@
 
 static inline unsigned long mcycle(void)
 {
+#ifdef MYCPU_NO_ZICSR
+    return 0; /* no CSRs on this arch; q3store is only measured on T5 */
+#else
     unsigned long c;
     __asm__ volatile("csrr %0, mcycle" : "=r"(c));
     return c;
+#endif
 }
 
 /* 8 stores back to back to one word (sw sets all four strobes) */
