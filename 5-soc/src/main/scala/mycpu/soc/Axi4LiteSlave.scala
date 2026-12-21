@@ -63,8 +63,10 @@ class Axi4LiteReadChannel(syncData: Boolean) extends Module {
     // every cycle from the first with `RVALID` to the R transfer, which wait states or a low
     // `RREADY` can put any number of cycles later. With no wait states, the memory delivers one
     // word per cycle to a master that keeps `RREADY` high (`Axi4LiteRamSpec` counts the cycles;
-    // handout §T5.4; bootcamp 2.4).
-    ?
+    // handout §T5.4; bootcamp 2.4).]
+
+  when(fresh)(kept := io.data)
+    io.r.bits.data := Mux(fresh, io.data, kept)
   } else {
     io.r.bits.data := RegEnable(io.data, io.ar.fire)
   }
