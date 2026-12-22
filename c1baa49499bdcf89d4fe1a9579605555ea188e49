@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "M16157060",
+ "email": "grohit1503@gmail.com",
+ "head": "c1baa49499bdcf89d4fe1a9579605555ea188e49",
+ "base": "f7d83222ca687929c19d876e23a20d6c63b8f690",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "b81c861ce3dfa639544fc4a54652ca2823a52fae25f89f5d5f7cbf67af083ddb",
+ "questions": [
+  {
+   "file": "software/programs/quiz-sine/routines.S",
+   "line": 33,
+   "exercise": null,
+   "quote": "    slli    t0, a0, 21",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "It moves bit 10 of the angle to bit 31. The srai after it copies that bit into\nall 32 bits, making a mask: all ones when p is 1024 or more, else all zeros.\nThe mask picks p or 2048 - p without a branch.\n\nWithout it, each call is one cycle faster but gives the wrong answer. A correct\nversion without the mask needs a compare and a branch, which costs more cycles."
+  },
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 32,
+   "exercise": null,
+   "quote": "    slli    a2, a2, 20",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "In quiz_mk_s, it shifts rs2 in a2 left by 20, into bits 24:20 where the S\nformat stores it. Then ori a2, a2, 0x23 adds the opcode, and or a0, a0, a2\nputs it into the result.\n\nWithout it, a call is one cycle faster, but a0 is wrong: rs2 stays in bits\n4:0 of a2 and overlaps the opcode. A correct version must shift rs2, so this\ncycle cannot be saved."
+  }
+ ],
+ "answered_at": "2026-12-23T03:38:35+0800"
+}
